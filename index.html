@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>발로란트 대회 찾기</title>
+<meta name="claude:search" content="VLR.gg에 올라온 발로란트 e스포츠 대회를 한국어로 검색하고 상태(진행 중, 예정, 종료)와 지역별로 걸러 보는 페이지입니다. 대회 이름, 기간, 지역이 목록으로 나오고 각 대회의 VLR.gg 페이지로 이동할 수 있습니다. 발로란트 대회 일정표나 VCT 일정 캘린더와 비슷합니다.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+:root{--bg:#f6f5f3;--surface:#fff;--ink:#16181d;--sub:#5d626d;--line:#dcdad5;--red:#e8374a;--on-red:#fff;--live:#12804a;--live-bg:#dff3e8;--soon-bg:#fde6e9;--done-bg:#ebeae7;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101216;--surface:#1a1d23;--ink:#eef0f3;--sub:#9aa0ac;--line:#2d313a;--red:#ff5566;--on-red:#16181d;--live:#5fd69a;--live-bg:#163a29;--soon-bg:#3d1b21;--done-bg:#23262d}}
+:root[data-theme="dark"]{--bg:#101216;--surface:#1a1d23;--ink:#eef0f3;--sub:#9aa0ac;--line:#2d313a;--red:#ff5566;--on-red:#16181d;--live:#5fd69a;--live-bg:#163a29;--soon-bg:#3d1b21;--done-bg:#23262d}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;line-height:1.55}
+.wrap{max-width:760px;margin:0 auto;padding:32px 18px 64px}
+h1{font-size:clamp(28px,6vw,40px);font-weight:900;letter-spacing:-.02em;margin:0 0 6px}
+h1 b{color:var(--red);font-weight:900}
+.lead{color:var(--sub);margin:0 0 24px;font-size:15px}
+#q{width:100%;padding:13px 16px;font:inherit;font-size:16px;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:10px}
+#q:focus-visible,.chip:focus-visible,a.row:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.chip{font:inherit;font-size:14px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:var(--on-red);font-weight:700}
+.count{margin:22px 0 8px;color:var(--sub);font-size:14px}
+.list{border-top:1.5px solid var(--ink)}
+a.row{display:grid;grid-template-columns:72px 1fr auto;gap:14px;align-items:center;padding:16px 4px;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}
+a.row:hover .name{text-decoration:underline}
+.date{font-weight:900;font-size:22px;line-height:1.1;letter-spacing:-.02em}
+.date small{display:block;font-weight:500;font-size:12px;color:var(--sub);letter-spacing:0}
+.name{font-weight:700;font-size:16px}
+.meta{color:var(--sub);font-size:13px;margin-top:2px}
+.pill{font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.s-live{background:var(--live-bg);color:var(--live)}
+.s-soon{background:var(--soon-bg);color:var(--red)}
+.s-done{background:var(--done-bg);color:var(--sub)}
+.empty{padding:40px 0;color:var(--sub);text-align:center}
+.note{margin-top:28px;font-size:12.5px;color:var(--sub)}
+@media (max-width:480px){a.row{grid-template-columns:58px 1fr;}a.row .pill{grid-column:2;justify-self:start}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>발로란트 <b>대회</b> 찾기</h1>
+  <p class="lead">VLR.gg에 등록된 대회를 이름, 상태, 지역으로 찾아보세요.</p>
+  <input id="q" type="search" placeholder="대회 이름 검색 (예: 마스터스, 서울, Champions)" aria-label="대회 검색">
+  <div class="chips" id="status" role="group" aria-label="상태"></div>
+  <div class="chips" id="region" role="group" aria-label="지역"></div>
+  <p class="count" id="count" aria-live="polite"></p>
+  <div class="list" id="list"></div>
+  <p class="note">대회 목록은 매일 VLR.gg에서 자동으로 갱신됩니다. 새로 생긴 대회의 한국어 이름은 자동 번역이라 어색할 수 있습니다. 진행 상태는 오늘 날짜로 계산합니다.</p>
+</div>
+<script>
+var E=[
+["챔피언스 2026","Valorant Champions 2026","국제","2026-09-24","2026-10-18",2766],
+["마스터스 서울 2027","Valorant Masters Seoul 2027","국제","2027-02-19","2027-03-03",3161],
+["마스터스 발렌시아 2027","Valorant Masters Valencia 2027","국제","2027-06-05","2027-06-20",3162],
+["챔피언스 2027","Valorant Champions 2027","국제","2027-09-15","2027-10-10",3163],
+["VCT 2027 퍼시픽 킥오프","VCT 27: Pacific Kickoff","퍼시픽","2027-01-01","2027-02-27",3181],
+["VCT 2026 퍼시픽 스테이지 2","VCT 26: Pacific Stage 2","퍼시픽","2026-07-15","2026-09-06",2776],
+["VCT 2027 중국 킥오프","VCT 27: China Kickoff","중국","2027-01-01","2027-02-27",3182],
+["VCT 2026 중국 스레숄드","VCT 26: China Threshold","중국","2026-10-21","2026-11-01",3166],
+["VCT 2026 중국 스테이지 2","VCT 26: China Stage 2","중국","2026-07-09","2026-08-23",2978],
+["중국 에볼루션 시리즈 2026 액트 3","China Evolution Series 2026: Act 3","중국","2026-09-03","2026-09-13",3105],
+["VCT 2027 아메리카 킥오프","VCT 27: Americas Kickoff","아메리카","2027-01-03","2027-02-26",3178],
+["VCT 2027 아메리카 킥오프 - 최종 예선","VCT 2027: Americas Kickoff - Last Chance Qualifier","아메리카","2026-12-17","2026-12-18",3180],
+["VCT 2027 아메리카 킥오프 - 중남미 결승","VCT 2027: Americas Kickoff - LATAM Final","아메리카","2026-12-16","2026-12-16",3188],
+["VCT 2027 아메리카 킥오프 - 북미 예선 플레이오프","VCT 2027: Americas Kickoff - NA Qualifier Playoffs","아메리카","2026-11-22","2026-12-06",3179],
+["VCT 2027 아메리카 킥오프 - 중남미 남부 예선 플레이오프","VCT 2027: Americas Kickoff - LATAM South Qualifier Playoffs","아메리카","2026-11-21","2026-12-06",3185],
+["VCT 2027 아메리카 킥오프 - 브라질 예선 플레이오프","VCT 2027: Americas Kickoff - Brazil Qualifier Playoffs","아메리카","2026-11-20","2026-12-06",3183],
+["VCT 2027 아메리카 킥오프 - 중남미 북부 예선 플레이오프","VCT 2027: Americas Kickoff - LATAM North Qualifier Playoffs","아메리카","2026-11-20","2026-12-06",3184],
+["VCT 2027 아메리카 킥오프 - 브라질 오픈 예선","VCT 2027: Americas Kickoff - Brazil Open Qualifier","아메리카","2026-11-05","2026-11-16",3187],
+["VCT 2027 아메리카 킥오프 - 북미 오픈 예선","VCT 2027: Americas Kickoff - NA Open Qualifier","아메리카","2026-11-06","2026-11-16",3186],
+["VCT 2027 아메리카 킥오프 - 중남미 북부 오픈 예선","VCT 2027: Americas Kickoff - LATAM North Open Qualifier","아메리카","2026-11-06","2026-11-16",3189],
+["VCT 2027 아메리카 킥오프 - 중남미 남부 오픈 예선","VCT 2027: Americas Kickoff - LATAM South Open Qualifier","아메리카","2026-11-06","2026-11-16",3190],
+["VCT 2026 아메리카 스테이지 2","VCT 26: Americas Stage 2","아메리카","2026-07-16","2026-09-06",2977],
+["VCT 2027 EMEA 킥오프","VCT 27: EMEA Kickoff","EMEA","2027-01-02","2027-02-26",3176],
+["VCT 2027 EMEA 킥오프 - 튀르키예 예선","VCT 27: EMEA Kickoff - Türkiye Qualifier","EMEA","2026-11-10","2026-12-06",3177],
+["VCT 2027 EMEA 킥오프 - MENA 예선","VCT 27: EMEA Kickoff - MENA Qualifier","EMEA","2026-11-01","2026-12-06",3167],
+["VCT 2027 EMEA 킥오프 - 유럽 예선","VCT 27: EMEA Kickoff - Europe Qualifier","EMEA","2026-11-05","2026-12-05",3175],
+["VCT 2026 EMEA 스테이지 2","VCT 26: EMEA Stage 2","EMEA","2026-07-15","2026-08-30",2976],
+["몬스터스 리로디드 2026","Monsters Reloaded 2026","EMEA","2026-09-26","2026-10-24",3112],
+["프로젝트 블렌더 2026","Project Blender 2026","EMEA","2026-10-03","2026-12-20",3122],
+["게임 체인저스 2026 챔피언십 상파울루","Game Changers 2026: Championship São Paulo","게임 체인저스","2026-10-22","2026-11-02",3134],
+["레드불 홈 그라운드 2026","Red Bull Home Ground 2026","기타","2026-12-10","2026-12-14",3121],
+["챔피언스 2025 (파리)","Valorant Champions 2025","국제","2025-09-12","2025-10-05",2283],
+["마스터스 토론토 2025","Valorant Masters Toronto 2025","국제","2025-06-07","2025-06-22",2282],
+["챔피언스 2024 (서울·인천)","Valorant Champions 2024","국제","2024-08-01","2024-08-25",2097],
+["VCT 2024 퍼시픽 스테이지 2","Champions Tour 2024: Pacific Stage 2","퍼시픽","2024-06-14","2024-07-21",2005],
+["마스터스 방콕 2025","Valorant Masters Bangkok 2025","국제","2025-02-20","2025-03-02",0],
+["마스터스 상하이 2024","Valorant Masters Shanghai 2024","국제","2024-05-23","2024-06-09",0],
+["마스터스 마드리드 2024","Valorant Masters Madrid 2024","국제","2024-03-14","2024-03-24",0],
+["챔피언스 2023 (로스앤젤레스)","Valorant Champions 2023","국제","2023-08-06","2023-08-26",0],
+["마스터스 도쿄 2023","Valorant Masters Tokyo 2023","국제","2023-06-11","2023-06-25",0],
+["챔피언스 2022 (이스탄불)","Valorant Champions 2022","국제","2022-08-31","2022-09-18",0],
+["챔피언스 2021 (베를린)","Valorant Champions 2021","국제","2021-12-01","2021-12-12",0]
+];
+var ST=["전체","진행 중","예정","종료"],RG=["전체","국제","퍼시픽","중국","아메리카","EMEA","게임 체인저스","기타"];
+var st="전체",rg="전체",today=new Date();today.setHours(0,0,0,0);
+function d(s){var p=s.split("-");return new Date(+p[0],+p[1]-1,+p[2])}
+function status(e){var a=d(e[3]),b=d(e[4]);return today<a?"예정":today>b?"종료":"진행 중"}
+function day(n){return Math.round((n-today)/864e5)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function chips(id,arr,get,set){var el=document.getElementById(id);el.innerHTML="";arr.forEach(function(v){var b=document.createElement("button");b.className="chip";b.textContent=v;b.setAttribute("aria-pressed",get()===v);b.onclick=function(){set(v);chips(id,arr,get,set);render()};el.appendChild(b)})}
+function render(){
+  var q=document.getElementById("q").value.trim().toLowerCase();
+  var rows=E.filter(function(e){return(st==="전체"||status(e)===st)&&(rg==="전체"||e[2]===rg)&&(!q||(e[0]+" "+e[1]+" "+e[2]).toLowerCase().indexOf(q)>-1)});
+  var order={"진행 중":0,"예정":1,"종료":2};
+  rows.sort(function(a,b){var sa=status(a),sb=status(b);if(sa!==sb)return order[sa]-order[sb];return sa==="종료"?d(b[3])-d(a[3]):d(a[3])-d(b[3])});
+  document.getElementById("count").textContent=rows.length+"개 대회";
+  var h=rows.map(function(e){
+    var s=status(e),a=d(e[3]),b=d(e[4]),cls=s==="진행 중"?"s-live":s==="예정"?"s-soon":"s-done";
+    var label=s==="예정"?"D-"+day(a)+" 시작":s==="진행 중"?"진행 중":"종료";
+    var range=(a.getMonth()+1)+"/"+a.getDate()+" ~ "+(b.getMonth()+1)+"/"+b.getDate();
+    return '<a class="row" href="'+(e[5]?'https://www.vlr.gg/event/'+e[5]:'https://www.vlr.gg/events')+'" target="_blank" rel="noopener"><div class="date">'+(a.getMonth()+1)+'/'+a.getDate()+'<small>'+a.getFullYear()+'</small></div><div><div class="name">'+esc(e[0])+'</div><div class="meta">'+esc(e[2])+' 지역 · '+range+' · '+esc(e[1])+'</div></div><span class="pill '+cls+'">'+label+'</span></a>'}).join("");
+  document.getElementById("list").innerHTML=h||'<div class="empty">조건에 맞는 대회가 없어요. 검색어나 필터를 바꿔 보세요.</div>';
+}
+document.getElementById("q").addEventListener("input",render);
+chips("status",ST,function(){return st},function(v){st=v});
+chips("region",RG,function(){return rg},function(v){rg=v});
+render();
+fetch("events.json",{cache:"no-store"}).then(function(r){return r.json()}).then(function(d){if(d&&d.length){E=d;render()}}).catch(function(){});
+</script>
+</body>
+</html>
